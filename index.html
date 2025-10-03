@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>💖 Cute Todo App 💖</title>
+<style>
+/* ===== BODY ===== */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #fff0f5; /* pastel pink */
+    text-align: center;
+    max-width: 600px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+/* ===== HEADER ===== */
+h1 {
+    color: #ff69b4; /* hot pink */
+    font-size: 2.5em;
+    margin-bottom: 20px;
+}
+
+/* ===== INPUT + BUTTON ===== */
+input[type="text"] {
+    padding: 12px;
+    width: 60%;
+    border-radius: 25px;
+    border: 2px solid #ffb6c1;
+    outline: none;
+    font-size: 1em;
+    transition: 0.3s;
+}
+
+input[type="text"]:focus {
+    border-color: #ff69b4;
+    box-shadow: 0 0 5px #ff69b4;
+}
+
+button {
+    padding: 10px 15px;
+    margin-left: 10px;
+    border-radius: 20px;
+    border: none;
+    background: #ff69b4;
+    color: white;
+    cursor: pointer;
+    font-size: 1em;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #ff1493; /* deep pink */
+    transform: scale(1.05);
+}
+
+/* ===== TASK LIST ===== */
+ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 20px;
+}
+
+li {
+    background: #ffe4e1; /* pastel pink */
+    margin: 10px 0;
+    padding: 10px 15px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+    transition: 0.3s;
+    gap: 10px;
+}
+li .edit-btn {
+    background: #fffacd; /* light yellow */
+    color: #ff69b4;
+    margin-left: 5px;
+    font-size: 0.9em;
+}
+li .edit-btn:hover {
+    background: #ffecb3;
+    color: #ff1493;
+}
+li input.edit-input {
+    flex: 1;
+    margin: 0 10px;
+    padding: 5px 10px;
+    border-radius: 10px;
+    border: 1px solid #ffb6c1;
+    font-size: 1em;
+}
+
+li:hover {
+    transform: scale(1.02);
+}
+
+/* ===== TASK TEXT ===== */
+span.completed {
+    text-decoration: line-through;
+    color: #ff69b4;
+    font-style: italic;
+    opacity: 0.7;
+}
+
+/* ===== CHECKBOX ===== */
+input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: #ff69b4; /* pink checkbox color */
+}
+
+/* ===== DELETE BUTTON ===== */
+li button {
+    background: #ffb6c1; /* light pink */
+    color: #fff;
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 0.9em;
+}
+
+li button:hover {
+    background: #ff69b4;
+}
+
+/* ===== CLEAR ALL ===== */
+#controls {
+    margin-top: 15px;
+}
+
+#controls button {
+    background: #ffdab9; /* peach */
+    color: #ff4500;
+    font-weight: bold;
+}
+
+#controls button:hover {
+    background: #ff4500;
+    color: white;
+}
+</style>
+</head>
+<body>
+
+<h1>💖 My To Do List 💖</h1>
+
+<input type="text" id="taskInput" placeholder="Enter a task">
+<button onclick="addTask()">Add</button>
+
+<ul id="taskList"></ul>
+
+<div id="controls">
+    <button onclick="clearAll()">Clear All</button>
+</div>
+
+<script>
+const taskList = document.getElementById('taskList');
+
+function addTask() {
+    const input = document.getElementById('taskInput');
+    if (!input.value.trim()) return;
+
+    const li = document.createElement('li');
+
+    // Checkbox
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.onchange = () => {
+        span.classList.toggle('completed', checkbox.checked);
+    };
+
+    // Task text
+    const span = document.createElement('span');
+    span.textContent = input.value;
+
+    // Edit button
+    const editBtn = document.createElement('button');
+    editBtn.textContent = 'Edit';
+    editBtn.className = 'edit-btn';
+    editBtn.onclick = () => {
+        // Create input for editing
+        const editInput = document.createElement('input');
+        editInput.type = 'text';
+        editInput.value = span.textContent;
+        editInput.className = 'edit-input';
+        // Replace span with input
+        li.replaceChild(editInput, span);
+        editInput.focus();
+
+        // Save on Enter or blur
+        function saveEdit() {
+            if (editInput.value.trim()) {
+                span.textContent = editInput.value;
+            }
+            li.replaceChild(span, editInput);
+        }
+        editInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                saveEdit();
+            }
+            if (e.key === 'Escape') {
+                li.replaceChild(span, editInput);
+            }
+        });
+        editInput.addEventListener('blur', saveEdit);
+    };
+
+    // Delete button
+    const delBtn = document.createElement('button');
+    delBtn.textContent = 'Delete';
+    delBtn.onclick = () => li.remove();
+
+    li.appendChild(checkbox);
+    li.appendChild(span);
+    li.appendChild(editBtn);
+    li.appendChild(delBtn);
+
+    taskList.appendChild(li);
+    input.value = '';
+}
+
+// Clear all tasks
+function clearAll() {
+    taskList.innerHTML = '';
+    document.getElementById('taskInput').value = '';
+}
+</script>
+
+
+</body>
+
+<!-- No changes needed here. 
+If you are getting ENOENT for index.html, make sure your server (like Express.js) is serving static files from the 'public' folder. 
+Example (in your server.js/app.js):
+
+const express = require('express');
+const app = express();
+const path = require('path');
+
+app.use(express.static(path.join(__dirname, 'public')));
+
+app.listen(3000, () => console.log('Server running on http://localhost:3000'));
+
+<!-- Chatbase Chatbot Embed -->
+<script>
+(function(){if(!window.chatbase||window.chatbase("getState")!=="initialized"){window.chatbase=(...arguments)=>{if(!window.chatbase.q){window.chatbase.q=[]}window.chatbase.q.push(arguments)};window.chatbase=new Proxy(window.chatbase,{get(target,prop){if(prop==="q"){return target.q}return(...args)=>target(prop,...args)}})}const onLoad=function(){const script=document.createElement("script");script.src="https://www.chatbase.co/embed.min.js";script.id="2AEhFW_4xmV8j43aLLB6Q";script.domain="www.chatbase.co";document.body.appendChild(script)};if(document.readyState==="complete"){onLoad()}else{window.addEventListener("load",onLoad)}})();
+</script>
